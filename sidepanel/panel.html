@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser User Agent</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 13px;
+      color: #1a1a1a;
+      background: #fafafa;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header h1 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .header .logo {
+      font-size: 22px;
+    }
+
+    /* Sections */
+    .section {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Settings */
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .setting-row label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #555;
+    }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #4a6cf7;
+    }
+
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: #4a6cf7;
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #3a5ce5; }
+    .btn-primary:disabled { background: #b0b0b0; cursor: not-allowed; }
+
+    .btn-danger {
+      background: #e74c3c;
+      color: #fff;
+    }
+
+    .btn-danger:hover { background: #c0392b; }
+
+    .btn-secondary {
+      background: #eee;
+      color: #333;
+    }
+
+    .btn-secondary:hover { background: #ddd; }
+
+    /* Platform cards */
+    .platform-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .platform-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .platform-card:hover {
+      border-color: #4a6cf7;
+      background: #f0f4ff;
+    }
+
+    .platform-card.selected {
+      border-color: #4a6cf7;
+      background: #eef2ff;
+    }
+
+    .platform-card .icon { font-size: 20px; }
+
+    .platform-card .info {
+      flex: 1;
+    }
+
+    .platform-card .name {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .platform-card .desc {
+      font-size: 11px;
+      color: #888;
+    }
+
+    /* Status / log */
+    .status-bar {
+      padding: 8px 16px;
+      background: #f0f4ff;
+      border-bottom: 1px solid #d0d8f0;
+      font-size: 12px;
+      color: #4a6cf7;
+      display: none;
+    }
+
+    .status-bar.active { display: flex; align-items: center; gap: 8px; }
+    .status-bar.error { background: #fff0f0; color: #e74c3c; border-color: #f0d0d0; }
+    .status-bar.success { background: #f0fff0; color: #27ae60; border-color: #d0f0d0; }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #4a6cf7;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Log area */
+    .log {
+      max-height: 200px;
+      overflow-y: auto;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      padding: 8px;
+      background: #1a1a2e;
+      color: #a0e0a0;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+
+    .log-entry { padding: 1px 0; }
+    .log-entry.error { color: #ff6b6b; }
+    .log-entry.action { color: #74b9ff; }
+    .log-entry.extract { color: #ffeaa7; }
+
+    /* Results */
+    .results-area {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .result-card {
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .result-card .title {
+      font-weight: 600;
+      font-size: 13px;
+      color: #1a1a2e;
+    }
+
+    .result-card .meta {
+      font-size: 11px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .result-card .desc {
+      font-size: 12px;
+      color: #555;
+      margin-top: 4px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      color: #888;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      color: #4a6cf7;
+      border-bottom-color: #4a6cf7;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .hidden { display: none !important; }
+
+    .badge {
+      display: inline-block;
+      background: #4a6cf7;
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-left: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="logo">🌐</span>
+    <h1>Browser User Agent</h1>
+  </div>
+
+  <!-- Status bar -->
+  <div class="status-bar" id="statusBar">
+    <div class="spinner" id="spinner"></div>
+    <span id="statusText">Ready</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" data-tab="task">Task</div>
+    <div class="tab" data-tab="results">Results <span class="badge hidden" id="resultsBadge">0</span></div>
+    <div class="tab" data-tab="log">Log</div>
+    <div class="tab" data-tab="settings">Settings</div>
+  </div>
+
+  <!-- Task tab -->
+  <div class="tab-content active" id="tab-task">
+    <div class="section">
+      <div class="section-title">Platform</div>
+      <div class="platform-cards" id="platformCards">
+        <div class="platform-card" data-platform="linkedin">
+          <span class="icon">💼</span>
+          <div class="info">
+            <div class="name">LinkedIn</div>
+            <div class="desc">Jobs & candidates</div>
+          </div>
+        </div>
+        <div class="platform-card" data-platform="indeed">
+          <span class="icon">🔍</span>
+          <div class="info">
+            <div class="name">Indeed</div>
+            <div class="desc">Job search</div>
+          </div>
+        </div>
+        <div class="platform-card" data-platform="zhipin">
+          <span class="icon">🤝</span>
+          <div class="info">
+            <div class="name">BOSS直聘</div>
+            <div class="desc">Job search (China)</div>
+          </div>
+        </div>
+        <div class="platform-card" data-platform="custom">
+          <span class="icon">⚙️</span>
+          <div class="info">
+            <div class="name">Custom</div>
+            <div class="desc">Any page, your instructions</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Platform-specific forms -->
+    <div class="section" id="taskForm">
+      <!-- LinkedIn form -->
+      <div id="form-linkedin" class="platform-form hidden">
+        <div class="setting-row">
+          <label>Action</label>
+          <select id="linkedin-action">
+            <option value="searchJobs">Search Jobs</option>
+            <option value="searchCandidates">Search Candidates</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label>Keywords</label>
+          <input type="text" id="linkedin-keywords" placeholder="e.g. software engineer, product manager">
+        </div>
+        <div class="setting-row">
+          <label>Location</label>
+          <input type="text" id="linkedin-location" placeholder="e.g. San Francisco, Remote">
+        </div>
+        <div class="setting-row" id="linkedin-remote-row">
+          <label>
+            <input type="checkbox" id="linkedin-remote"> Remote only
+          </label>
+        </div>
+        <div class="setting-row" id="linkedin-posted-row">
+          <label>Posted within</label>
+          <select id="linkedin-posted">
+            <option value="">Any time</option>
+            <option value="24h">Past 24 hours</option>
+            <option value="week">Past week</option>
+            <option value="month">Past month</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Indeed form -->
+      <div id="form-indeed" class="platform-form hidden">
+        <div class="setting-row">
+          <label>Keywords</label>
+          <input type="text" id="indeed-keywords" placeholder="e.g. data scientist, nurse">
+        </div>
+        <div class="setting-row">
+          <label>Location</label>
+          <input type="text" id="indeed-location" placeholder="e.g. New York, NY">
+        </div>
+        <div class="setting-row">
+          <label>Job type</label>
+          <select id="indeed-jobtype">
+            <option value="">Any</option>
+            <option value="fulltime">Full-time</option>
+            <option value="parttime">Part-time</option>
+            <option value="contract">Contract</option>
+            <option value="internship">Internship</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label>Posted within</label>
+          <select id="indeed-posted">
+            <option value="">Any time</option>
+            <option value="24h">Past 24 hours</option>
+            <option value="3days">Past 3 days</option>
+            <option value="week">Past week</option>
+            <option value="month">Past month</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Zhipin form -->
+      <div id="form-zhipin" class="platform-form hidden">
+        <div class="setting-row">
+          <label>Keywords (关键词)</label>
+          <input type="text" id="zhipin-keywords" placeholder="e.g. 前端开发, Python">
+        </div>
+        <div class="setting-row">
+          <label>City (城市)</label>
+          <input type="text" id="zhipin-city" placeholder="e.g. 北京, 上海">
+        </div>
+        <div class="setting-row">
+          <label>Salary range</label>
+          <input type="text" id="zhipin-salary" placeholder="e.g. 15k-25k">
+        </div>
+        <div class="setting-row">
+          <label>Experience</label>
+          <input type="text" id="zhipin-experience" placeholder="e.g. 3-5 years">
+        </div>
+      </div>
+
+      <!-- Custom form -->
+      <div id="form-custom" class="platform-form hidden">
+        <div class="setting-row">
+          <label>Start URL (optional)</label>
+          <input type="text" id="custom-url" placeholder="https://...">
+        </div>
+        <div class="setting-row">
+          <label>Instructions</label>
+          <textarea id="custom-instructions" placeholder="Tell the agent what to do on this page..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="btn btn-primary" id="startBtn" disabled>
+        Start Agent
+      </button>
+      <button class="btn btn-danger hidden" id="stopBtn">
+        Stop Agent
+      </button>
+    </div>
+  </div>
+
+  <!-- Results tab -->
+  <div class="tab-content" id="tab-results">
+    <div class="section">
+      <div class="section-title">Extracted Data</div>
+      <div class="results-area" id="resultsArea">
+        <p style="color: #888; text-align: center; padding: 20px;">No results yet. Start a task to collect data.</p>
+      </div>
+    </div>
+    <div class="section">
+      <button class="btn btn-secondary" id="exportBtn" disabled>
+        Export as JSON
+      </button>
+    </div>
+  </div>
+
+  <!-- Log tab -->
+  <div class="tab-content" id="tab-log">
+    <div class="section">
+      <div class="log" id="logArea">
+        <div class="log-entry">Ready. Configure a task and click Start.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings tab -->
+  <div class="tab-content" id="tab-settings">
+    <div class="section">
+      <div class="section-title">Anthropic API</div>
+      <div class="setting-row">
+        <label>API Key</label>
+        <input type="password" id="apiKey" placeholder="sk-ant-...">
+      </div>
+      <div class="setting-row">
+        <label>Model</label>
+        <select id="modelSelect">
+          <option value="claude-sonnet-4-20250514">Claude Sonnet 4 (recommended)</option>
+          <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (faster, cheaper)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="saveSettingsBtn" style="margin-top: 8px;">
+        Save Settings
+      </button>
+    </div>
+  </div>
+
+  <script src="panel.js" type="module"></script>
+</body>
+</html>

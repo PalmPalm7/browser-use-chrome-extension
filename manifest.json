@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Browser User – AI Job Agent",
+  "version": "0.1.0",
+  "description": "AI agent that navigates LinkedIn, Indeed, Zhipin and other job platforms using accessibility snapshots.",
+  "permissions": [
+    "debugger",
+    "activeTab",
+    "sidePanel",
+    "storage",
+    "tabs"
+  ],
+  "side_panel": {
+    "default_path": "sidepanel/panel.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Browser User Agent",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
